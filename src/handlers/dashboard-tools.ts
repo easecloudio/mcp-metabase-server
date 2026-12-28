@@ -531,9 +531,11 @@ export class DashboardToolHandlers {
       size_y: merged.size_y,
       parameter_mappings: merged.parameter_mappings ?? [],
       visualization_settings: merged.visualization_settings ?? {},
+      // The PUT schema wants series as `[{ id }]`; bare ids are rejected with a 400.
       series: Array.isArray(merged.series)
         ? merged.series.map((s: any) => (typeof s === "number" ? s : s?.id))
             .filter((v: any) => typeof v === "number")
+            .map((id: number) => ({ id }))
         : [],
     };
     if (merged.dashboard_tab_id !== undefined && merged.dashboard_tab_id !== null) {
